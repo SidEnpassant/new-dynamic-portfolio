@@ -32,7 +32,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Personalfolio',
+        title: 'Siddhes Das — Mobile Developer',
         theme: ThemeData(
           scaffoldBackgroundColor: const Color(0xFF081B28),
           fontFamily: 'Inter',
