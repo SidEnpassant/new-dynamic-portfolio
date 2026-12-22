@@ -1,27 +1,27 @@
 import 'package:flutter/material.dart';
-import 'dart:math';
 
+import 'responsive.dart';
+import 'dart:math';
 
 class CurrentlyLearningSection extends StatelessWidget {
   const CurrentlyLearningSection({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final isMobile = width < 900;
+    final isMobile = context.isMobile;
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1200),
+        constraints: BoxConstraints(maxWidth: context.maxContent),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 8 : 0,
+            horizontal: context.sidePad,
             vertical: isMobile ? 24 : 40,
           ),
           child: Container(
             width: double.infinity,
             padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 24 : 64,
+              horizontal: context.isPhone ? 20 : (isMobile ? 32 : 64),
               vertical: isMobile ? 32 : 56,
             ),
             decoration: BoxDecoration(
@@ -63,10 +63,7 @@ class CurrentlyLearningSection extends StatelessWidget {
                   builder: (context, value, child) {
                     return Transform.translate(
                       offset: Offset(0, value),
-                      child: Opacity(
-                        opacity: 1 - (value / 40),
-                        child: child,
-                      ),
+                      child: Opacity(opacity: 1 - (value / 40), child: child),
                     );
                   },
                   child: Row(
@@ -88,13 +85,15 @@ class CurrentlyLearningSection extends StatelessWidget {
 
                       const SizedBox(width: 12),
 
-                      Text(
-                        'Currently putting my brain to work.',
-                        style: TextStyle(
-                          fontFamily: 'Ravenna Serial ExtraBold',
-                          fontWeight: FontWeight.w900,
-                          fontSize: isMobile ? 22 : 32,
-                          color: Colors.white,
+                      Expanded(
+                        child: Text(
+                          'Currently putting my brain to work.',
+                          style: TextStyle(
+                            fontFamily: 'Ravenna Serial ExtraBold',
+                            fontWeight: FontWeight.w900,
+                            fontSize: context.fluid(20, 32),
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],
@@ -114,15 +113,32 @@ class CurrentlyLearningSection extends StatelessWidget {
                 ),
                 const SizedBox(height: 56),
                 Wrap(
-                  spacing: 32,
-                  runSpacing: 30,
-                  alignment: WrapAlignment.start,
+                  spacing: context.isPhone ? 16 : 24,
+                  runSpacing: 24,
+                  // Centred so a part-full last row reads as deliberate
+                  // instead of leaving one orphan tile on the left.
+                  alignment: WrapAlignment.center,
                   children: [
-                    _TechCard(asset: 'assets/icons/Go-Logo_White.png', isMobile: isMobile),
-                    _TechCard(asset: 'assets/icons/js.png', isMobile: isMobile),
-                    _TechCard(asset: 'assets/icons/physics.png', isMobile: isMobile),
-                    _TechCard(asset: 'assets/icons/python-programming-language-icon.png', isMobile: isMobile),
-                    _TechCard(asset: 'assets/icons/ADK.png', isMobile: isMobile),
+                    _TechCard(
+                      asset: 'assets/icons/Go-Logo_White.png',
+                      isMobile: isMobile,
+                    ),
+                    _TechCard(
+                      asset: 'assets/icons/kotlin.png',
+                      isMobile: isMobile,
+                    ),
+                    _TechCard(
+                      asset: 'assets/icons/swift.png',
+                      isMobile: isMobile,
+                    ),
+                    _TechCard(
+                      asset: 'assets/icons/ios.png',
+                      isMobile: isMobile,
+                    ),
+                    _TechCard(
+                      asset: 'assets/icons/android.png',
+                      isMobile: isMobile,
+                    ),
                   ],
                 ),
               ],
@@ -226,10 +242,7 @@ class _TechCard extends StatefulWidget {
   final String asset;
   final bool isMobile;
 
-  const _TechCard({
-    required this.asset,
-    required this.isMobile,
-  });
+  const _TechCard({required this.asset, required this.isMobile});
 
   @override
   State<_TechCard> createState() => _TechCardState();
@@ -262,7 +275,7 @@ class _TechCardState extends State<_TechCard>
 
   @override
   Widget build(BuildContext context) {
-    double size = widget.isMobile ? 60 : 90;
+    double size = widget.isMobile ? 60 : 78;
 
     return TweenAnimationBuilder(
       tween: Tween<double>(begin: 0.8, end: 1.0),
@@ -271,10 +284,7 @@ class _TechCardState extends State<_TechCard>
 
       /// ⭐ STAGGER EFFECT
       builder: (context, scale, child) {
-        return Transform.scale(
-          scale: scale,
-          child: child,
-        );
+        return Transform.scale(scale: scale, child: child);
       },
 
       child: MouseRegion(
@@ -310,33 +320,36 @@ class _TechCardState extends State<_TechCard>
             height: size,
 
             /// 🔥 MAGNETIC + PARALLAX
-            transform: Matrix4.identity()
-              ..translate(pointerOffset.dx, pointerOffset.dy)
-              ..scale(
-                pressing
-                    ? 0.9
-                    : hovering
+            transform:
+                Matrix4.identity()
+                  ..translate(pointerOffset.dx, pointerOffset.dy)
+                  ..scale(
+                    pressing
+                        ? 0.9
+                        : hovering
                         ? 1.12
                         : 1,
-              ),
+                  ),
 
             decoration: BoxDecoration(
               color: const Color(0xFF081B28),
               borderRadius: BorderRadius.circular(16),
 
               border: Border.all(
-                color: hovering
-                    ? const Color(0xFF3ED598)
-                    : Colors.white.withOpacity(0.4),
+                color:
+                    hovering
+                        ? const Color(0xFF3ED598)
+                        : Colors.white.withOpacity(0.4),
                 width: hovering ? 1.6 : 1,
               ),
 
               /// 🔥 CURSOR PROXIMITY GLOW
               boxShadow: [
                 BoxShadow(
-                  color: hovering
-                      ? const Color(0xFF3ED598).withOpacity(0.45)
-                      : Colors.black.withOpacity(0.10),
+                  color:
+                      hovering
+                          ? const Color(0xFF3ED598).withOpacity(0.45)
+                          : Colors.black.withOpacity(0.10),
                   blurRadius: hovering ? 28 : 12,
                   spreadRadius: hovering ? 2 : 0,
                   offset: const Offset(0, 8),
@@ -358,7 +371,9 @@ class _TechCardState extends State<_TechCard>
                             angle: pi / 4,
                             child: FractionalTranslation(
                               translation: Offset(
-                                  shimmerController.value * 2 - 1, 0),
+                                shimmerController.value * 2 - 1,
+                                0,
+                              ),
                               child: Container(
                                 width: size,
                                 decoration: const BoxDecoration(
@@ -399,5 +414,3 @@ class _TechCardState extends State<_TechCard>
     );
   }
 }
-
-

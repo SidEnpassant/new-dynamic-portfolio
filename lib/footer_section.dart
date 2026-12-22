@@ -1,5 +1,7 @@
 // import 'package:flutter/material.dart';
 
+import 'responsive.dart';
+
 // class FooterSection extends StatelessWidget {
 //   const FooterSection({super.key});
 
@@ -43,8 +45,7 @@ class FooterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final isMobile = width < 900;
+    final isMobile = context.isMobile;
 
     return SizedBox(
       width: double.infinity,
@@ -53,21 +54,26 @@ class FooterSection extends StatelessWidget {
         alignment: Alignment.center,
         clipBehavior: Clip.none, // IMPORTANT → allows overflow
         children: [
-
-          // Main big text
+          // Main big text — scales to the window so it always spans it edge
+          // to edge, whatever the screen.
           Positioned(
             bottom: isMobile ? -30 : -50, // pushes text outside
-            child: Text(
-              'MEAN IT',
-              style: TextStyle(
-                fontFamily: 'Ravenna Serial ExtraBold',
-                fontWeight: FontWeight.w900,
-                fontSize: isMobile ? 90 : 220, // slightly larger for figma feel
-                color: const Color(0xFF8D99A2),
-                letterSpacing: 2,
-                height: 0.9, // tighter = more premium look
+            left: context.sidePad,
+            right: context.sidePad,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'MEAN IT',
+                style: TextStyle(
+                  fontFamily: 'Ravenna Serial ExtraBold',
+                  fontWeight: FontWeight.w900,
+                  fontSize: context.fluid(90, 260),
+                  color: const Color(0xFF8D99A2),
+                  letterSpacing: 2,
+                  height: 0.9, // tighter = more premium look
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
             ),
           ),
         ],

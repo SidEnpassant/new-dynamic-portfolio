@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+
+import 'responsive.dart';
 import 'package:http/http.dart' as http;
 
 class GithubStatsSection extends StatefulWidget {
@@ -22,7 +24,9 @@ class _GithubStatsSectionState extends State<GithubStatsSection> {
 
   Future<void> _fetchGithubStats() async {
     try {
-      final response = await http.get(Uri.parse('https://api.github.com/users/SidEnpassant'));
+      final response = await http.get(
+        Uri.parse('https://api.github.com/users/SidEnpassant'),
+      );
 
       if (response.statusCode == 200) {
         setState(() {
@@ -47,20 +51,19 @@ class _GithubStatsSectionState extends State<GithubStatsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final isMobile = width < 900;
+    final isMobile = context.isMobile;
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1200),
+        constraints: BoxConstraints(maxWidth: context.maxContent),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: isMobile ? 8 : 0,
+            horizontal: context.sidePad,
             vertical: isMobile ? 24 : 40,
           ),
           child: Container(
             padding: EdgeInsets.symmetric(
-              horizontal: isMobile ? 20 : 64,
+              horizontal: context.isPhone ? 20 : (isMobile ? 32 : 64),
               vertical: isMobile ? 32 : 56,
             ),
             decoration: BoxDecoration(
@@ -77,59 +80,70 @@ class _GithubStatsSectionState extends State<GithubStatsSection> {
                 ),
               ],
             ),
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF3ED598)))
-                : _error != null
+            child:
+                _isLoading
+                    ? const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF3ED598),
+                      ),
+                    )
+                    : _error != null
                     ? Center(
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(color: Colors.red),
-                        ),
-                      )
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    )
                     : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(Icons.code, color: Color(0xFFC6FCA6), size: 30),
-                              const SizedBox(width: 12),
-                              Text(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.code,
+                              color: Color(0xFFC6FCA6),
+                              size: 30,
+                            ),
+                            const SizedBox(width: 12),
+                            Flexible(
+                              child: Text(
                                 "GitHub Stats",
                                 style: TextStyle(
                                   fontFamily: 'Ravenna Serial ExtraBold',
                                   fontWeight: FontWeight.w900,
-                                  fontSize: isMobile ? 28 : 40,
+                                  fontSize: context.fluid(26, 40),
                                   color: Colors.white,
                                 ),
                               ),
-                            ],
-                          ),
-                          const SizedBox(height: 40),
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: isMobile ? 20 : 60,
-                            runSpacing: 20,
-                            children: [
-                              _StatItem(
-                                label: "Public Repos",
-                                value: "${_githubData?['public_repos'] ?? 0}",
-                                isMobile: isMobile,
-                              ),
-                              Container(
-                                width: 1, 
-                                height: 60, 
-                                color: Colors.white.withOpacity(0.2),
-                              ),
-                              _StatItem(
-                                label: "Followers",
-                                value: "${_githubData?['followers'] ?? 0}",
-                                isMobile: isMobile,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 40),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: isMobile ? 20 : 60,
+                          runSpacing: 20,
+                          children: [
+                            _StatItem(
+                              label: "Public Repos",
+                              value: "${_githubData?['public_repos'] ?? 0}",
+                              isMobile: isMobile,
+                            ),
+                            Container(
+                              width: 1,
+                              height: 60,
+                              color: Colors.white.withOpacity(0.2),
+                            ),
+                            _StatItem(
+                              label: "Followers",
+                              value: "${_githubData?['followers'] ?? 0}",
+                              isMobile: isMobile,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
           ),
         ),
       ),
@@ -152,7 +166,7 @@ class _StatItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-         Text(
+        Text(
           value,
           style: TextStyle(
             fontFamily: 'Ravenna Serial ExtraBold',

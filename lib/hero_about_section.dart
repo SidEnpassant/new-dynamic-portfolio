@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
 
+import 'responsive.dart';
+import 'social_links.dart';
+
 class HeroAboutSection extends StatefulWidget {
   const HeroAboutSection({super.key});
 
@@ -102,12 +105,31 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
     super.dispose();
   }
 
+  /// Side by side on anything wider than a phone; stacked below that, where
+  /// the name and the button cannot share a line without both shrinking.
+  Widget _nameAndButton(
+    BuildContext context, {
+    required Widget name,
+    required Widget button,
+  }) {
+    if (context.isPhone) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [name, const SizedBox(height: 20), button],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [Expanded(child: name), const SizedBox(width: 24), button],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    final isMobile = width < 900;
+    final isMobile = context.isMobile;
     // Set a minimum height for the hero+about section to make the background image more prominent
-    final double minHeight = isMobile ? 700 : 900;
+    final double minHeight = context.isPhone ? 560 : (isMobile ? 700 : 900);
     return Container(
       width: double.infinity,
       constraints: BoxConstraints(minHeight: minHeight),
@@ -123,12 +145,14 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
         ),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: isMobile ? 16 : 0,
+        horizontal: context.sidePad,
         vertical: isMobile ? 32 : 64,
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1100),
+          constraints: BoxConstraints(
+            maxWidth: context.isUltrawide ? 1280 : 1100,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -146,20 +170,19 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                       ),
                     ),
                 child: GlitchTypingText(
-                  text:
-                      'Building super useful\nmobile applications to live life.',
-                  style: const TextStyle(
+                  text: 'I build mobile products\npeople keep on their phone.',
+                  style: TextStyle(
                     fontFamily: 'Ravenna Serial ExtraBold',
                     fontWeight: FontWeight.w900,
-                    fontSize: 70,
-                    color: Color(0xFFC6FCA6),
+                    fontSize: context.fluid(32, 70),
+                    color: const Color(0xFFC6FCA6),
                     height: 1.16,
                   ),
                   duration: const Duration(milliseconds: 38),
                   glitchFrames: [8, 18, 28, 38, 48, 58],
                   glitchColors: [Color(0xFFC6FCA6), Color(0xFFE5E7E7)],
                   textAlign: TextAlign.left,
-                  glitchIndexes: [22, 35, 44, 55],
+                  glitchIndexes: [9, 20, 33, 44],
                 ),
               ),
               const SizedBox(height: 32),
@@ -176,98 +199,103 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                         child: child,
                       ),
                     ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    TypingOnceText(
-                      text: 'Hi , myself ',
-                      style: TextStyle(
-                        fontFamily: 'Ravenna Serial ExtraBold',
-                        fontWeight: FontWeight.w800,
-                        fontSize: 36,
-                        color: Colors.white,
+                child: _nameAndButton(
+                  context,
+                  name: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TypingOnceText(
+                        text: "Hi, I'm ",
+                        style: TextStyle(
+                          fontFamily: 'Ravenna Serial ExtraBold',
+                          fontWeight: FontWeight.w800,
+                          fontSize: context.fluid(24, 36),
+                          color: Colors.white,
+                        ),
+                        typingDuration: const Duration(milliseconds: 80),
+                        textAlign: TextAlign.left,
                       ),
-                      typingDuration: const Duration(milliseconds: 80),
-                      textAlign: TextAlign.left,
-                    ),
-                    TypingOnceText(
-                      text: 'Siddhes Das',
-                      style: TextStyle(
-                        fontFamily: 'Ravenna Serial ExtraBold',
-                        fontWeight: FontWeight.w800,
-                        fontSize: 36,
-                        color: Color(0xFFC6FCA6),
+                      TypingOnceText(
+                        text: 'Siddhes Das',
+                        style: TextStyle(
+                          fontFamily: 'Ravenna Serial ExtraBold',
+                          fontWeight: FontWeight.w800,
+                          fontSize: context.fluid(24, 36),
+                          color: Color(0xFFC6FCA6),
+                        ),
+                        typingDuration: const Duration(milliseconds: 80),
+                        textAlign: TextAlign.left,
                       ),
-                      typingDuration: const Duration(milliseconds: 80),
-                      textAlign: TextAlign.left,
-                    ),
-                    const SizedBox(width: 500),
-                    AnimatedBuilder(
-                      animation: _shineAnimation,
-                      builder: (context, child) {
-                        return ShaderMask(
-                          shaderCallback: (Rect bounds) {
-                            // Wide, always-visible shimmer gradient
-                            return LinearGradient(
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
-                              colors: [
-                                Colors.white.withOpacity(0.18),
-                                Colors.white.withOpacity(0.38),
-                                Colors.white.withOpacity(0.18),
-                              ],
-                              stops: [
-                                (_shineAnimation.value - 0.5).clamp(0.0, 1.0),
-                                _shineAnimation.value.clamp(0.0, 1.0),
-                                (_shineAnimation.value + 0.5).clamp(0.0, 1.0),
-                              ],
-                            ).createShader(bounds);
-                          },
-                          blendMode: BlendMode.srcATop,
-                          child: child,
-                        );
-                      },
-                      child: MouseRegion(
-                        onEnter: (_) => setState(() => _buttonScale = 1.08),
-                        onExit: (_) => setState(() => _buttonScale = 1.0),
-                        child: AnimatedScale(
-                          scale: _buttonScale,
-                          duration: const Duration(milliseconds: 180),
-                          child: SizedBox(
-                            height: 40,
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: Colors.white,
-                                side: const BorderSide(
-                                  color: Colors.white,
-                                  width: 1,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 24,
-                                ),
+                    ],
+                  ),
+                  button: AnimatedBuilder(
+                    animation: _shineAnimation,
+                    builder: (context, child) {
+                      return ShaderMask(
+                        shaderCallback: (Rect bounds) {
+                          // Wide, always-visible shimmer gradient
+                          return LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.white.withOpacity(0.18),
+                              Colors.white.withOpacity(0.38),
+                              Colors.white.withOpacity(0.18),
+                            ],
+                            stops: [
+                              (_shineAnimation.value - 0.5).clamp(0.0, 1.0),
+                              _shineAnimation.value.clamp(0.0, 1.0),
+                              (_shineAnimation.value + 0.5).clamp(0.0, 1.0),
+                            ],
+                          ).createShader(bounds);
+                        },
+                        blendMode: BlendMode.srcATop,
+                        child: child,
+                      );
+                    },
+                    child: MouseRegion(
+                      onEnter: (_) => setState(() => _buttonScale = 1.08),
+                      onExit: (_) => setState(() => _buttonScale = 1.0),
+                      child: AnimatedScale(
+                        scale: _buttonScale,
+                        duration: const Duration(milliseconds: 180),
+                        child: SizedBox(
+                          height: 40,
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(
+                                color: Colors.white,
+                                width: 1,
                               ),
-                              onPressed: () {},
-                              child: const Text(
-                                'Download resume',
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 16,
-                                  color: Colors.white,
-                                ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
+                            ),
+                            onPressed: () {},
+                            child: const Text(
+                              'Download resume',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 16,
+                                color: Colors.white,
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
+              SizedBox(height: context.isPhone ? 22 : 26),
+              // Profile links, right under the name so a recruiter finds them
+              // without scrolling.
+              const SocialLinks(),
               const SizedBox(height: 40),
               // About row
               AnimatedBuilder(
@@ -287,13 +315,13 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                   children: [
                     // Avatar
                     CircleAvatar(
-                      radius: 60,
+                      radius: context.fluid(38, 60),
                       backgroundImage: AssetImage(
                         'assets/images/avatar.png',
                       ), // Replace with your avatar asset
                       backgroundColor: Colors.transparent,
                     ),
-                    const SizedBox(width: 32),
+                    SizedBox(width: context.isPhone ? 16 : 32),
                     // About text and badge
                     Expanded(
                       child: Column(
@@ -330,7 +358,7 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                   TextSpan(
                                     children: [
                                       TextSpan(
-                                        text: 'I am building ',
+                                        text: 'I design and ship ',
                                         style: TextStyle(
                                           fontFamily: 'Manrope',
                                           fontWeight: FontWeight.w400,
@@ -341,7 +369,7 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                       ),
                                       TextSpan(
                                         text:
-                                            'super useful mobile applications',
+                                            'mobile apps people rely on daily',
                                         style: TextStyle(
                                           fontFamily:
                                               'Ravenna Serial ExtraBold',
@@ -353,7 +381,7 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                       ),
                                       TextSpan(
                                         text:
-                                            ' besides holding a strong interests towards designing and developing cool and ',
+                                            ' — from the first sketch to the store listing, with a sharp eye for ',
                                         style: TextStyle(
                                           fontFamily: 'Manrope',
                                           fontWeight: FontWeight.w400,
@@ -363,8 +391,7 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                         ),
                                       ),
                                       TextSpan(
-                                        text:
-                                            'custom UI /UX and attractive user interfaces',
+                                        text: 'interfaces that feel effortless',
                                         style: TextStyle(
                                           fontFamily:
                                               'Ravenna Serial ExtraBold',
@@ -376,7 +403,7 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                       ),
                                       TextSpan(
                                         text:
-                                            '. Focused towards building products. Besides work also ',
+                                            '. Currently heads-down on a product for millions across India. Away from the keyboard, ',
                                         style: TextStyle(
                                           fontFamily: 'Manrope',
                                           fontWeight: FontWeight.w400,
@@ -386,7 +413,7 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                         ),
                                       ),
                                       TextSpan(
-                                        text: 'a FIDE rated chess player',
+                                        text: 'a FIDE rated chess player.',
                                         style: TextStyle(
                                           fontFamily:
                                               'Ravenna Serial ExtraBold',
@@ -415,8 +442,8 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                           const SizedBox(height: 24),
                           // Currently Learning badge
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.isPhone ? 0 : 16,
                               vertical: 10,
                             ),
                             decoration: BoxDecoration(
@@ -432,40 +459,45 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                   size: 22,
                                 ),
                                 const SizedBox(width: 8),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: const [
-                                    Text(
-                                      'Currently Learning',
-                                      style: TextStyle(
-                                        fontFamily: 'Ravenna Serial ExtraBold',
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 18,
-                                        color: Colors.white,
+                                Flexible(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: const [
+                                      Text(
+                                        'Currently Learning',
+                                        style: TextStyle(
+                                          fontFamily:
+                                              'Ravenna Serial ExtraBold',
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 18,
+                                          color: Colors.white,
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(height: 2),
-                                    TypingFadeText(
-                                      text:
-                                          'Getting detailed insights on flutter and dart',
-                                      style: TextStyle(
-                                        fontFamily: 'Ravenna Serial ExtraBold',
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 15,
-                                        color: Color(0xFFC6FCA6),
+                                      SizedBox(height: 2),
+                                      TypingFadeText(
+                                        text:
+                                            'Going deeper into Go, Kotlin and Swift',
+                                        style: TextStyle(
+                                          fontFamily:
+                                              'Ravenna Serial ExtraBold',
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: 15,
+                                          color: Color(0xFFC6FCA6),
+                                        ),
+                                        typingDuration: const Duration(
+                                          milliseconds: 100,
+                                        ),
+                                        fadeDuration: const Duration(
+                                          milliseconds: 600,
+                                        ),
+                                        pauseDuration: const Duration(
+                                          milliseconds: 1200,
+                                        ),
+                                        textAlign: TextAlign.left,
                                       ),
-                                      typingDuration: const Duration(
-                                        milliseconds: 100,
-                                      ),
-                                      fadeDuration: const Duration(
-                                        milliseconds: 600,
-                                      ),
-                                      pauseDuration: const Duration(
-                                        milliseconds: 1200,
-                                      ),
-                                      textAlign: TextAlign.left,
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),

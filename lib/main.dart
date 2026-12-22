@@ -9,8 +9,8 @@ import 'strip_section_1.dart';
 import 'profile_overview_section.dart';
 import 'technologies_section.dart';
 import 'github_stats_section.dart';
-import 'projects_section.dart';
 import 'education_section.dart';
+import 'building_section.dart';
 import 'experiences_section.dart';
 import 'footer_section.dart';
 
@@ -95,18 +95,20 @@ class HomePage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            // Ordered for a recruiter's scan: who, then proof of work,
+            // then skills, then credentials, then the personal stuff.
             HeroAboutSection(),
             StripSection1(),
-            ProfileOverviewSection(),
-            GithubStatsSection(),
-            TechnologiesSection(),
+            ExperiencesSection(),
+            BuildingSection(),
             StripSection2(),
+            TechnologiesSection(),
             CurrentlyLearningSection(),
             StripSection1(),
-            ProjectsSection(),
+            GithubStatsSection(),
+            ProfileOverviewSection(),
             StripSection2(),
             EducationSection(),
-            ExperiencesSection(),
             FooterSection(),
             // Add next sections here
           ],
