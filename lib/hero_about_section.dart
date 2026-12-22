@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -103,6 +104,20 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
     _shineController.dispose();
     _aboutShimmerController.dispose();
     super.dispose();
+  }
+
+  static final Uri _resumeUrl = Uri.parse(
+    'https://drive.google.com/drive/folders/1KrqJWmtRlgDqo2rWK0ajVWMXlkDb7Vsf?usp=sharing',
+  );
+
+  Future<void> _openResume() async {
+    try {
+      if (!await launchUrl(_resumeUrl, mode: LaunchMode.externalApplication)) {
+        debugPrint('Could not launch $_resumeUrl');
+      }
+    } catch (e) {
+      debugPrint('Error launching resume link: $e');
+    }
   }
 
   /// Side by side on anything wider than a phone; stacked below that, where
@@ -275,7 +290,7 @@ class _HeroAboutSectionState extends State<HeroAboutSection>
                                 horizontal: 24,
                               ),
                             ),
-                            onPressed: () {},
+                            onPressed: _openResume,
                             child: const Text(
                               'Download resume',
                               style: TextStyle(
